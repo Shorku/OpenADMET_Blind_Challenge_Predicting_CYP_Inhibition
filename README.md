@@ -28,6 +28,8 @@ In my experiments, at least TDI aux targets were always present, hence, neither 
 provides a clean comparison against the baselines. I will do a clean experiment postmortem 
 and add the results here as soon as possible._
 
+Edit2: added a [cleaner comparison]((#afterparty-a-cleaner-comparison-with-baselines)) 
+
 ### Contents
 <!-- TOC -->
   * [Approach](#approach)
@@ -64,6 +66,8 @@ and add the results here as soon as possible._
     * [What I did wrong](#what-i-did-wrong)
     * [More unexplored options](#more-unexplored-options)
     * [So, Where We Stand?](#so-where-we-stand)
+  * [Afterparty: a cleaner comparison with baselines](#afterparty-a-cleaner-comparison-with-baselines)
+  
 <!-- TOC -->
 
 ## Approach
@@ -527,7 +531,7 @@ trained on the extended dataset and the challenge dataset only:
 The ranking improvement compared to the public LB here is deceptive as a large number
 of entries were purged for various reasons. Notably, ST-RAE metric on the total test
 set compared to the public LB improved by 0.01-0.04 everywhere except for CYP2D6, which
-is the only heavily calibrated endpoint. 
+is the only heavily calibrated endpoint.
 
 ## Reproducing it
 
@@ -574,5 +578,60 @@ be generated in days on regular machines
 - competitive performance: this mono-architecture solution beats baselines on the challenge data, 
 and scores mid-table when using the public external data 
 - room for improvement: and it is straightforward, just add more compute.
+
+## Afterparty: a cleaner comparison with baselines
+
+Baselines metrics for the whole test set were taken from the interim leaderboard. 
+For RhNet2TBequi models training, the data restrictions better replicated the baselines.
+Also, the TabICL-baseline setup is now almost reproduced with predicted single conc. data
+as additional feature. 
+
+**CYP1A2**
+
+| Model                                                  | ST-RAE_mean | ST-RAE_std | MAE_mean | MAE_std | R2_mean | R2_std | Spearman_R_mean | Spearman_R_std | Kendall_Tau_mean | Kendall_Tau_std |
+| ------------------------------------------------------ | ----------- | ---------- | -------- | ------- | ------- | ------ | --------------- | -------------- | ---------------- | --------------- |
+| XGB-baseline                                           | 0.7712      | 0.0265     | 1.0246   | 0.0279  | 0.1909  | 0.0320 | 0.6592          | 0.0206         | 0.4668           | 0.0169          |
+| LGBM-baseline                                          | 0.7542      | 0.0276     | 1.0026   | 0.0279  | 0.2141  | 0.0330 | 0.6546          | 0.0208         | 0.4624           | 0.0169          |
+| CheMeleon-baseline                                     | 0.7744      | 0.0334     | 1.0194   | 0.0291  | 0.1829  | 0.0419 | 0.6893          | 0.0215         | 0.5030           | 0.0184          |
+| RhNet2TBequi                                           | 0.6667      | 0.0275     | 0.9247   | 0.0256  | 0.3250  | 0.0347 | 0.7363          | 0.0193         | 0.5423           | 0.0165          |
+| TabICL-baseline (CheMeleon emb + ChemProp log2FC)      | 0.5193      | 0.0225     | 0.7752   | 0.0218  | 0.5314  | 0.0240 | 0.7836          | 0.0161         | 0.5866           | 0.0152          |
+| TabICL (RhNet2TBequi pIC50 emb)                        | 0.6870      | 0.0295     | 0.9405   | 0.0261  | 0.3024  | 0.0366 | 0.7440          | 0.0189         | 0.5498           | 0.0164          |
+| TabICL (RhNet2TBequi pIC50 emb + RhNet2TBequi log10FC) | 0.6710      | 0.0291     | 0.9265   | 0.0260  | 0.3198  | 0.0362 | 0.7489          | 0.0187         | 0.5547           | 0.0163          |
+
+**CYP2C9**
+
+| Model                                                  | ST-RAE_mean | ST-RAE_std | MAE_mean | MAE_std | R2_mean | R2_std | Spearman_R_mean | Spearman_R_std | Kendall_Tau_mean | Kendall_Tau_std |
+| ------------------------------------------------------ | ----------- | ---------- | -------- | ------- | ------- | ------ | --------------- | -------------- | ---------------- | --------------- |
+| XGB-baseline                                           | 0.6242      | 0.0278     | 0.6336   | 0.0194  | 0.4825  | 0.0281 | 0.6948          | 0.0227         | 0.5131           | 0.0193          |
+| LGBM-baseline                                          | 0.6461      | 0.0291     | 0.6416   | 0.0195  | 0.4756  | 0.0299 | 0.6895          | 0.0225         | 0.5059           | 0.0190          |
+| CheMeleon-baseline                                     | 0.5746      | 0.0242     | 0.6261   | 0.0188  | 0.5088  | 0.0227 | 0.7407          | 0.0170         | 0.5421           | 0.0156          |
+| RhNet2TBequi (linear heads)                            | 0.4736      | 0.0209     | 0.5511   | 0.0177  | 0.5927  | 0.0195 | 0.8008          | 0.0157         | 0.6102           | 0.0152          |
+| TabICL-baseline (CheMeleon emb + ChemProp log2FC)      | 0.4476      | 0.0207     | 0.5245   | 0.0164  | 0.6371  | 0.0202 | 0.8170          | 0.0146         | 0.6271           | 0.0148          |
+| TabICL (RhNet2TBequi pIC50 emb)                        | 0.4588      | 0.0206     | 0.5399   | 0.0172  | 0.6125  | 0.0198 | 0.8076          | 0.0154         | 0.6183           | 0.0150          |
+| TabICL (RhNet2TBequi pIC50 emb + RhNet2TBequi log10FC) | 0.4425      | 0.0205     | 0.5268   | 0.0170  | 0.6281  | 0.0198 | 0.8167          | 0.0150         | 0.6280           | 0.0148          |
+
+**CYP2D6**
+
+| Model                                                  | ST-RAE_mean | ST-RAE_std | MAE_mean | MAE_std | R2_mean | R2_std | Spearman_R_mean | Spearman_R_std | Kendall_Tau_mean | Kendall_Tau_std |
+| ------------------------------------------------------ | ----------- | ---------- | -------- | ------- | ------- | ------ | --------------- | -------------- | ---------------- | --------------- |
+| XGB-baseline                                           | 1.3092      | 0.0542     | 1.6580   | 0.0352  | -0.7071 | 0.0930 | 0.2807          | 0.0364         | 0.1874           | 0.0256          |
+| LGBM-baseline                                          | 1.2818      | 0.0527     | 1.6419   | 0.0342  | -0.6657 | 0.0910 | 0.3177          | 0.0356         | 0.2149           | 0.0254          |
+| CheMeleon-baseline                                     | 1.2488      | 0.0564     | 1.6192   | 0.0358  | -0.6699 | 0.0948 | 0.3720          | 0.0346         | 0.2580           | 0.0254          |
+| RhNet2TBequi                                           | 1.2266      | 0.0537     | 1.6096   | 0.0353  | -0.6492 | 0.0923 | 0.3892          | 0.0332         | 0.2676           | 0.0242          |
+| TabICL-baseline (CheMeleon emb + ChemProp log2FC)      | 1.0296      | 0.0400     | 1.4858   | 0.0311  | -0.3599 | 0.0725 | 0.3799          | 0.0365         | 0.2608           | 0.0270          |
+| TabICL (RhNet2TBequi pIC50 emb)                        | 1.1503      | 0.0495     | 1.5594   | 0.0338  | -0.5315 | 0.0859 | 0.3738          | 0.0343         | 0.2539           | 0.0252          |
+| TabICL (RhNet2TBequi pIC50 emb + RhNet2TBequi log10FC) | 1.0863      | 0.0463     | 1.5202   | 0.0329  | -0.4510 | 0.0811 | 0.3905          | 0.0344         | 0.2664           | 0.0255          |
+
+**CYP3A4**
+
+| Model                                                  | ST-RAE_mean | ST-RAE_std | MAE_mean | MAE_std | R2_mean | R2_std | Spearman_R_mean | Spearman_R_std | Kendall_Tau_mean | Kendall_Tau_std |
+| ------------------------------------------------------ | ----------- | ---------- | -------- | ------- | ------- | ------ | --------------- | -------------- | ---------------- | --------------- |
+| XGB-baseline                                           | 0.6738      | 0.0285     | 0.6721   | 0.0195  | 0.5298  | 0.0280 | 0.7654          | 0.0168         | 0.5759           | 0.0158          |
+| LGBM-baseline                                          | 0.6522      | 0.0275     | 0.6687   | 0.0194  | 0.5342  | 0.0271 | 0.7608          | 0.0172         | 0.5707           | 0.0159          |
+| CheMeleon-baseline                                     | 0.4862      | 0.0217     | 0.5504   | 0.0173  | 0.6603  | 0.0210 | 0.8022          | 0.0151         | 0.6134           | 0.0152          |
+| RhNet2TBequi                                           | 0.4584      | 0.0208     | 0.5263   | 0.0165  | 0.6939  | 0.0179 | 0.8419          | 0.0119         | 0.6550           | 0.0128          |
+| TabICL-baseline (CheMeleon emb + ChemProp log2FC)      | 0.4576      | 0.0195     | 0.5204   | 0.0167  | 0.6942  | 0.0191 | 0.8320          | 0.0133         | 0.6470           | 0.0139          |
+| TabICL (RhNet2TBequi pIC50 emb)                        | 0.4584      | 0.0204     | 0.5265   | 0.0166  | 0.6950  | 0.0182 | 0.8368          | 0.0124         | 0.6506           | 0.0132          |
+| TabICL (RhNet2TBequi pIC50 emb + RhNet2TBequi log10FC) | 0.4319      | 0.0199     | 0.5048   | 0.0161  | 0.7182  | 0.0175 | 0.8485          | 0.0118         | 0.6637           | 0.0129          |
 
 Cheers =)
